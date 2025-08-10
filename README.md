@@ -3,7 +3,7 @@
 A simple and modern **ToDo application** built with **React**, **TypeScript**, and **TailwindCSS**.  
 It allows you to add, edit, and delete tasks with a clean, responsive, and user-friendly design.  
 Perfect for managing daily tasks in a minimal yet stylish interface.
-<img width="1919" height="1017" alt="image" src="https://github.com/user-attachments/assets/277be780-7d52-4084-9f00-6efa9cc3b87e" />
+![Uploading image.png…]()
 
 
 ## ✨ Features
