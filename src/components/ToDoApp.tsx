@@ -116,9 +116,8 @@ export default function ToDoApp() {
 
             <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-8">
                 <h1 className="text-2xl sm:text-3xl font-bold mb-4 text-center flex items-center justify-center gap-2">
-                    To Do App <LuNotepadText className="text-purple-900" />
+                    Task List
                 </h1>
-
 
                 <div className="flex gap-2 items-center mb-4">
                     <input
@@ -133,7 +132,6 @@ export default function ToDoApp() {
                     <button
                         onClick={addTask}
                         className="bg-pink-400 hover:bg-pink-500 text-white px-4 py-2 rounded-lg"
-
                     >
                         Add
                     </button>
@@ -142,86 +140,94 @@ export default function ToDoApp() {
                 {error && <p className="text-red-600 mt-1 text-sm">{error}</p>}
 
                 <ul className="flex flex-col gap-2 mt-6">
-                    {todos.map((todo) => (
-                        <li
-                            key={todo.id}
-                            className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-lg shadow-sm"
-                        >
-                            <div className="flex items-center gap-3 flex-1 min-w-0">
-                                <button
-                                    onClick={() => toggleComplete(todo.id)}
-                                    aria-label={todo.completed ? "Completed - undo" : "Mark as completed"}
-                                    className={`w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all shrink-0 ${todo.completed ? "bg-green-500 border-green-500" : "border-gray-300 bg-white"
-                                        }`}
-                                >
-                                    {todo.completed && <IconCheck className="w-4 h-4 text-white" />}
-                                </button>
+                    {todos.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center bg-gray-50 p-6 rounded-lg shadow-sm">
+                            <LuNotepadText className="text-purple-500 text-4xl mb-2" />
+                            <p className="text-lg font-semibold text-gray-700">No tasks</p>
+                            <p className="text-sm text-gray-500">
+                                Get started by adding your first task!
+                            </p>
+                        </div>
+                    ) : (
+                        todos.map((todo) => (
+                            <li
+                                key={todo.id}
+                                className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-lg shadow-sm"
+                            >
+                                <div className="flex items-center gap-3 flex-1 min-w-0">
+                                    <button
+                                        onClick={() => toggleComplete(todo.id)}
+                                        aria-label={todo.completed ? "Completed - undo" : "Mark as completed"}
+                                        className={`w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all shrink-0 ${todo.completed ? "bg-green-500 border-green-500" : "border-gray-300 bg-white"
+                                            }`}
+                                    >
+                                        {todo.completed && <IconCheck className="w-4 h-4 text-white" />}
+                                    </button>
 
-                                <div className="min-w-0 flex-1">
+                                    <div className="min-w-0 flex-1">
+                                        {editingId === todo.id ? (
+                                            <input
+                                                ref={editInputRef}
+                                                value={editingText}
+                                                onChange={(e) => setEditingText(e.target.value)}
+                                                onKeyDown={(e) => handleKeyDownOnEdit(e, todo.id)}
+                                                onBlur={() => saveEditing(todo.id)}
+                                                className="w-full px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                                                aria-label="Edit task"
+                                            />
+                                        ) : (
+                                            <button
+                                                onClick={() => startEditing(todo.id, todo.text)}
+                                                className={`w-full text-left truncate ${todo.completed ? "line-through text-gray-400" : "text-gray-800"
+                                                    }`}
+                                                aria-label={`Task: ${todo.text}`}
+                                            >
+                                                {todo.text}
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 ml-3">
                                     {editingId === todo.id ? (
-                                        <input
-                                            ref={editInputRef}
-                                            value={editingText}
-                                            onChange={(e) => setEditingText(e.target.value)}
-                                            onKeyDown={(e) => handleKeyDownOnEdit(e, todo.id)}
-                                            onBlur={() => saveEditing(todo.id)}
-                                            className="w-full px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                                            aria-label="Edit task"
-
-                                        />
+                                        <>
+                                            <button
+                                                onClick={() => saveEditing(todo.id)}
+                                                className="p-2 rounded-md hover:bg-gray-100"
+                                                aria-label="Save"
+                                            >
+                                                <IconCheck className="w-4 h-4 text-green-600" />
+                                            </button>
+                                            <button
+                                                onClick={cancelEditing}
+                                                className="p-2 rounded-md hover:bg-gray-100"
+                                                aria-label="Cancel editing"
+                                            >
+                                                <IconX className="w-4 h-4 text-gray-600" />
+                                            </button>
+                                        </>
                                     ) : (
-                                        <button
-                                            onClick={() => startEditing(todo.id, todo.text)}
-                                            className={`w-full text-left truncate ${todo.completed ? "line-through text-gray-400" : "text-gray-800"
-                                                }`}
-                                            aria-label={`Task: ${todo.text}`}
-                                        >
-                                            {todo.text}
-                                        </button>
+                                        <>
+                                            <button
+                                                onClick={() => startEditing(todo.id, todo.text)}
+                                                className="p-2 rounded-md hover:bg-gray-100"
+                                                aria-label="Edit"
+                                            >
+                                                <IconEdit className="w-4 h-4 text-blue-500" />
+                                            </button>
+                                            <button
+                                                onClick={() => removeTask(todo.id)}
+                                                className="p-2 rounded-md hover:bg-gray-100"
+                                                aria-label="Delete"
+                                            >
+                                                <IconTrash className="w-4 h-4 text-red-500" />
+                                            </button>
+                                        </>
                                     )}
                                 </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 ml-3">
-                                {editingId === todo.id ? (
-                                    <>
-                                        <button
-                                            onClick={() => saveEditing(todo.id)}
-                                            className="p-2 rounded-md hover:bg-gray-100"
-                                            aria-label="Save"
-                                        >
-                                            <IconCheck className="w-4 h-4 text-green-600" />
-                                        </button>
-                                        <button
-                                            onClick={cancelEditing}
-                                            className="p-2 rounded-md hover:bg-gray-100"
-                                            aria-label="Cancel editing"
-                                        >
-                                            <IconX className="w-4 h-4 text-gray-600" />
-                                        </button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <button
-                                            onClick={() => startEditing(todo.id, todo.text)}
-                                            className="p-2 rounded-md hover:bg-gray-100"
-                                            aria-label="Edit"
-                                        >
-                                            <IconEdit className="w-4 h-4 text-blue-500" />
-                                        </button>
-                                        <button
-                                            onClick={() => removeTask(todo.id)}
-                                            className="p-2 rounded-md hover:bg-gray-100"
-                                            aria-label="Delete"
-                                        >
-                                            <IconTrash className="w-4 h-4 text-red-500" />
-                                        </button>
-                                    </>
-                                )}
-                            </div>
-                        </li>
-                    ))}
-
+                            </li>
+                        ))
+                    )}
                 </ul>
             </div>
         </div>
